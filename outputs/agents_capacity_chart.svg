@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="500" viewBox="0 0 920 500">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="460" y="32" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="bold" fill="#1e293b">AGENTS.md Peak-Hour Stage 2 Doctor Wait: Baseline vs. Optimal Staffing (G/G/c &amp; Tandem DES)</text>
+<text x="460" y="54" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#64748b">Minutes of Departmental Queue Wait During Peak Windows (09:00-11:00 &amp; 17:00-19:00)</text>
+<line x1="175.0" y1="75" x2="175.0" y2="435" stroke="#e2e8f0" stroke-width="1"/>
+<text x="175.0" y="457" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#475569">0m</text>
+<line x1="316.0" y1="75" x2="316.0" y2="435" stroke="#e2e8f0" stroke-width="1"/>
+<text x="316.0" y="457" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#475569">15m</text>
+<line x1="457.0" y1="75" x2="457.0" y2="435" stroke="#e2e8f0" stroke-width="1"/>
+<text x="457.0" y="457" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#475569">30m</text>
+<line x1="598.0" y1="75" x2="598.0" y2="435" stroke="#e2e8f0" stroke-width="1"/>
+<text x="598.0" y="457" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#475569">45m</text>
+<line x1="739.0" y1="75" x2="739.0" y2="435" stroke="#e2e8f0" stroke-width="1"/>
+<text x="739.0" y="457" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#475569">60m</text>
+<line x1="880.0" y1="75" x2="880.0" y2="435" stroke="#e2e8f0" stroke-width="1"/>
+<text x="880.0" y="457" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#475569">75m</text>
+<line x1="316.0" y1="75" x2="316.0" y2="435" stroke="#16a34a" stroke-width="2" stroke-dasharray="6,4"/>
+<text x="321.0" y="89" font-family="sans-serif" font-size="11" font-weight="bold" fill="#15803d">15m Stage-2 SLA</text>
+<text x="165" y="101.5" text-anchor="end" font-family="sans-serif" font-size="12" font-weight="600" fill="#1e293b">Cardiology (2->3 docs)</text>
+<rect x="175" y="81.0" width="522.8" height="16.2" rx="3" fill="#ef4444" opacity="0.85"/>
+<text x="702.8" y="93.6" font-family="sans-serif" font-size="11" fill="#b91c1c">55.6m</text>
+<rect x="175" y="99.2" width="29.1" height="16.2" rx="3" fill="#2563eb" opacity="0.90"/>
+<circle cx="201.6" cy="107.3" r="4.5" fill="#f59e0b" stroke="#1e293b" stroke-width="1"/>
+<text x="212.1" y="111.8" font-family="sans-serif" font-size="11" fill="#1d4ed8">3.1m (DES: 2.8m)</text>
+<text x="165" y="146.5" text-anchor="end" font-family="sans-serif" font-size="12" font-weight="600" fill="#1e293b">Dermatology (2->3 docs)</text>
+<rect x="175" y="126.0" width="410.7" height="16.2" rx="3" fill="#ef4444" opacity="0.85"/>
+<text x="590.7" y="138.6" font-family="sans-serif" font-size="11" fill="#b91c1c">43.7m</text>
+<rect x="175" y="144.2" width="26.7" height="16.2" rx="3" fill="#2563eb" opacity="0.90"/>
+<circle cx="201.6" cy="152.3" r="4.5" fill="#f59e0b" stroke="#1e293b" stroke-width="1"/>
+<text x="209.7" y="156.8" font-family="sans-serif" font-size="11" fill="#1d4ed8">2.8m (DES: 2.8m)</text>
+<text x="165" y="191.5" text-anchor="end" font-family="sans-serif" font-size="12" font-weight="600" fill="#1e293b">ENT (2->3 docs)</text>
+<rect x="175" y="171.0" width="391.8" height="16.2" rx="3" fill="#ef4444" opacity="0.85"/>
+<text x="571.8" y="183.6" font-family="sans-serif" font-size="11" fill="#b91c1c">41.7m</text>
+<rect x="175" y="189.2" width="25.0" height="16.2" rx="3" fill="#2563eb" opacity="0.90"/>
+<circle cx="199.2" cy="197.3" r="4.5" fill="#f59e0b" stroke="#1e293b" stroke-width="1"/>
+<text x="208.0" y="201.8" font-family="sans-serif" font-size="11" fill="#1d4ed8">2.7m (DES: 2.6m)</text>
+<text x="165" y="236.5" text-anchor="end" font-family="sans-serif" font-size="12" font-weight="600" fill="#1e293b">General Medicine (3->4 docs)</text>
+<rect x="175" y="216.0" width="602.3" height="16.2" rx="3" fill="#ef4444" opacity="0.85"/>
+<text x="782.3" y="228.6" font-family="sans-serif" font-size="11" fill="#b91c1c">64.1m</text>
+<rect x="175" y="234.2" width="35.0" height="16.2" rx="3" fill="#2563eb" opacity="0.90"/>
+<circle cx="210.2" cy="242.3" r="4.5" fill="#f59e0b" stroke="#1e293b" stroke-width="1"/>
+<text x="218.2" y="246.8" font-family="sans-serif" font-size="11" fill="#1d4ed8">3.7m (DES: 3.7m)</text>
+<text x="165" y="281.5" text-anchor="end" font-family="sans-serif" font-size="12" font-weight="600" fill="#1e293b">Gynecology (2->3 docs)</text>
+<rect x="175" y="261.0" width="455.1" height="16.2" rx="3" fill="#ef4444" opacity="0.85"/>
+<text x="635.1" y="273.6" font-family="sans-serif" font-size="11" fill="#b91c1c">48.4m</text>
+<rect x="175" y="279.2" width="27.2" height="16.2" rx="3" fill="#2563eb" opacity="0.90"/>
+<circle cx="202.0" cy="287.3" r="4.5" fill="#f59e0b" stroke="#1e293b" stroke-width="1"/>
+<text x="210.2" y="291.8" font-family="sans-serif" font-size="11" fill="#1d4ed8">2.9m (DES: 2.9m)</text>
+<text x="165" y="326.5" text-anchor="end" font-family="sans-serif" font-size="12" font-weight="600" fill="#1e293b">Neurology (2->3 docs)</text>
+<rect x="175" y="306.0" width="555.4" height="16.2" rx="3" fill="#ef4444" opacity="0.85"/>
+<text x="735.4" y="318.6" font-family="sans-serif" font-size="11" fill="#b91c1c">59.1m</text>
+<rect x="175" y="324.2" width="28.9" height="16.2" rx="3" fill="#2563eb" opacity="0.90"/>
+<circle cx="204.0" cy="332.3" r="4.5" fill="#f59e0b" stroke="#1e293b" stroke-width="1"/>
+<text x="212.0" y="336.8" font-family="sans-serif" font-size="11" fill="#1d4ed8">3.1m (DES: 3.1m)</text>
+<text x="165" y="371.5" text-anchor="end" font-family="sans-serif" font-size="12" font-weight="600" fill="#1e293b">Orthopedics (2->3 docs)</text>
+<rect x="175" y="351.0" width="481.9" height="16.2" rx="3" fill="#ef4444" opacity="0.85"/>
+<text x="661.9" y="363.6" font-family="sans-serif" font-size="11" fill="#b91c1c">51.3m</text>
+<rect x="175" y="369.2" width="28.2" height="16.2" rx="3" fill="#2563eb" opacity="0.90"/>
+<circle cx="205.5" cy="377.3" r="4.5" fill="#f59e0b" stroke="#1e293b" stroke-width="1"/>
+<text x="213.5" y="381.8" font-family="sans-serif" font-size="11" fill="#1d4ed8">3.0m (DES: 3.2m)</text>
+<text x="165" y="416.5" text-anchor="end" font-family="sans-serif" font-size="12" font-weight="600" fill="#1e293b">Pediatrics (2->3 docs)</text>
+<rect x="175" y="396.0" width="372.8" height="16.2" rx="3" fill="#ef4444" opacity="0.85"/>
+<text x="552.8" y="408.6" font-family="sans-serif" font-size="11" fill="#b91c1c">39.7m</text>
+<rect x="175" y="414.2" width="26.0" height="16.2" rx="3" fill="#2563eb" opacity="0.90"/>
+<circle cx="199.6" cy="422.3" r="4.5" fill="#f59e0b" stroke="#1e293b" stroke-width="1"/>
+<text x="209.0" y="426.8" font-family="sans-serif" font-size="11" fill="#1d4ed8">2.8m (DES: 2.6m)</text>
+<rect x="180" y="472" width="14" height="10" fill="#ef4444"/>
+<text x="200" y="481" font-family="sans-serif" font-size="12" fill="#334155">Baseline Peak Wait (c_base)</text>
+<rect x="395" y="472" width="14" height="10" fill="#2563eb"/>
+<text x="415" y="481" font-family="sans-serif" font-size="12" fill="#334155">Optimal G/G/c Peak Wait (c*)</text>
+<circle cx="620" cy="477" r="4.5" fill="#f59e0b" stroke="#1e293b" stroke-width="1"/>
+<text x="632" y="481" font-family="sans-serif" font-size="12" fill="#334155">Tandem DES Peak Wait (c*)</text>
+</svg>
