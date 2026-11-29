@@ -12,8 +12,7 @@ AGENTS.md on `data.csv`:
              Shift Staggering, and Appointment Smoothing)
 
 Uses only the Python 3 standard library for zero-dependency reproducibility.
-Outputs structured artifacts to `outputs/agents_results.json`, `outputs/agents_report.md`,
-and `outputs/agents_capacity_chart.svg`.
+Outputs English and Vietnamese JSON, Markdown, and SVG artifacts to `outputs/`.
 """
 
 from __future__ import annotations
@@ -29,6 +28,12 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+
+from output_localization_vi import (
+    department_name_vi,
+    localize_json_vi,
+    localize_svg_vi,
+)
 
 
 DATA_PATH = Path(__file__).resolve().parent / "data.csv"
@@ -1179,6 +1184,86 @@ def generate_markdown_report(
     out_path.write_text("\n".join(md) + "\n", encoding="utf-8")
 
 
+def generate_vietnamese_report(
+    p1: dict[str, Any],
+    p2: dict[str, Any],
+    p3: dict[str, Any],
+    p4: dict[str, Any],
+    out_path: Path,
+) -> None:
+    peak = p1["peak_summary"]
+    offpeak = p1["offpeak_summary"]
+    stage1 = p3["stage1_sizing"]
+    totals = p3["totals"]
+    baseline = p4["baseline_tandem_des"]
+    optimal = p4["optimal_pooled_tandem_des"]
+    segmented = p4["optimal_segmented_express_lane_des"]
+    smoothed = p4["appointment_smoothed_des"]
+
+    lines = [
+        "# Báo cáo tối ưu công suất phòng khám giờ cao điểm",
+        "",
+        "Báo cáo này tổng hợp phân tích hàng đợi nối tiếp gồm quầy đăng ký (Giai đoạn 1) và hàng đợi bác sĩ riêng theo chuyên khoa (Giai đoạn 2). Các số liệu thực nghiệm được lấy từ `data.csv`; kết quả mô phỏng và đề xuất nhân sự được trình bày riêng.",
+        "",
+        "## 1. Dữ liệu và điểm nghẽn",
+        f"- **Phạm vi dữ liệu:** {p1['total_visits']:,} lượt khám trong {p1['unique_operating_days']} ngày hoạt động, từ {p1['date_range'][0]} đến {p1['date_range'][1]}.",
+        f"- **Thời gian chờ bác sĩ trung bình:** giờ cao điểm {peak['doc_wait_mean']:.2f} phút; giờ thấp điểm {offpeak['doc_wait_mean']:.2f} phút.",
+        f"- **Tổng thời gian chờ trung bình:** cao điểm {peak['total_wait_mean']:.2f} phút; thấp điểm {offpeak['total_wait_mean']:.2f} phút.",
+        f"- **Tỷ lệ hài lòng:** cao điểm {peak['satisfied_rate']:.1%}; thấp điểm {offpeak['satisfied_rate']:.1%}.",
+        f"- **Nguồn điểm nghẽn:** chờ bác sĩ {p1['bottleneck_counts']['Doctor Delay']:,} lượt; đăng ký {p1['bottleneck_counts']['Registration Delay']:,} lượt.",
+        f"- **Ngưỡng hài lòng thực nghiệm:** tỷ lệ hài lòng là {p1['discovered_thresholds']['satisfaction_rate_le_39_mins']:.1%} khi tổng thời gian chờ không quá 39 phút, và {p1['discovered_thresholds']['satisfaction_rate_ge_40_mins']:.1%} khi chờ từ 40 phút.",
+        "",
+        "## 2. Tham số theo chuyên khoa",
+        "Lưu lượng đến giờ cao điểm được hiệu chỉnh từ thời gian chờ quan sát và mô hình Kingman G/G/c. Số bác sĩ cơ sở là số bác sĩ riêng biệt có trong dữ liệu.",
+        "",
+        "| Chuyên khoa | Bác sĩ cơ sở | Thời lượng khám TB (phút) | Lưu lượng cao điểm (bệnh nhân/giờ) | Công suất mỗi bác sĩ (bệnh nhân/giờ) | Mức sử dụng cơ sở |",
+        "| :--- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for dept in p2["stage2_department_params"]:
+        lines.append(
+            f"| {department_name_vi(dept['department'])} | {dept['c_base']} | "
+            f"{dept['ts_mean_mins']:.2f} | {dept['lambda_calibrated_peak_hr']:.2f} | "
+            f"{dept['mu_per_hour']:.2f} | {dept['baseline_utilization_peak']:.1%} |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "## 3. Định biên đề xuất",
+            f"- **Quầy đăng ký:** {stage1['c_sla_optimal']} quầy giờ cao điểm (cơ sở: {stage1['c_base']}); thời gian chờ hàng đợi theo mô hình G/G/c ở phương án tối ưu là {stage1['optimal_metrics']['wq_ggc_mins']:.2f} phút.",
+            f"- **Bác sĩ:** {totals['baseline_doctors_total']} bác sĩ cơ sở; đề xuất {totals['optimal_doctors_peak_total']} bác sĩ trong giờ cao điểm.",
+            "",
+            "| Chuyên khoa | Bác sĩ cơ sở | Bác sĩ tối ưu giờ cao điểm | Chờ bác sĩ dự kiến (phút) | Tổng chờ nối tiếp dự kiến (phút) |",
+            "| :--- | ---: | ---: | ---: | ---: |",
+        ]
+    )
+    for dept in p3["stage2_sizing"]:
+        metrics = dept["optimal_metrics"]
+        lines.append(
+            f"| {department_name_vi(dept['department'])} | {dept['c_base']} | "
+            f"{dept['c_sla_optimal']} | {metrics['wq_ggc_mins']:.2f} | "
+            f"{metrics['expected_tandem_total_wait_mins']:.2f} |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "## 4. So sánh mô phỏng hàng đợi nối tiếp",
+            f"Mỗi phương án được mô phỏng qua {p4['replications']} lần lặp. Thời gian chờ gồm cả đăng ký và chờ bác sĩ.",
+            "",
+            "| Phương án | Quầy | Bác sĩ giờ cao điểm | Chờ đăng ký TB (phút) | Chờ bác sĩ TB (phút) | Tổng chờ TB (phút) | Cảnh báo chờ trên 60 phút | Hài lòng dự báo |",
+            "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+            f"| Nhân sự cơ sở | {totals['baseline_counters']} | {totals['baseline_doctors_total']} | {baseline['mean_stage1_reg_delay_mins']:.2f} | {baseline['mean_stage2_doc_wait_mins']:.2f} | {baseline['mean_total_wait_mins']:.2f} | {baseline['delay_alert_gt60_rate']:.2%} | {baseline['projected_patient_satisfied_rate']:.1%} |",
+            f"| Phương án gộp tối ưu | {totals['optimal_counters']} | {totals['optimal_doctors_peak_total']} | {optimal['mean_stage1_reg_delay_mins']:.2f} | {optimal['mean_stage2_doc_wait_mins']:.2f} | {optimal['mean_total_wait_mins']:.2f} | {optimal['delay_alert_gt60_rate']:.2%} | {optimal['projected_patient_satisfied_rate']:.1%} |",
+            f"| Tách làn ưu tiên | 3 + {totals['optimal_counters'] - 3} | {totals['optimal_doctors_peak_total']} | {segmented['mean_stage1_reg_delay_mins']:.2f} | {segmented['mean_stage2_doc_wait_mins']:.2f} | {segmented['mean_total_wait_mins']:.2f} | {segmented['delay_alert_gt60_rate']:.2%} | {segmented['projected_patient_satisfied_rate']:.1%} |",
+            f"| Điều tiết 20% lịch hẹn giờ cao điểm | {smoothed['smoothed_counters']} | {smoothed['smoothed_total_doctors']} | {smoothed['mean_stage1_reg_delay_mins']:.2f} | {smoothed['mean_stage2_doc_wait_mins']:.2f} | {smoothed['mean_total_wait_mins']:.2f} | {smoothed['delay_alert_gt60_rate']:.2%} | {smoothed['projected_patient_satisfied_rate']:.1%} |",
+            "",
+            "Các kết quả là ước tính theo giả định mô hình và không thay thế việc xác nhận lịch nhân sự, năng lực phòng khám hoặc các mục tiêu SLA thực tế.",
+        ]
+    )
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     visits = load_visits(DATA_PATH)
@@ -1204,6 +1289,16 @@ def main() -> None:
     generate_markdown_report(p1, p2, p3, p4, md_path)
     generate_svg_chart(p3, p4, svg_path)
 
+    json_vi_path = OUTPUT_DIR / "agents_results_vi.json"
+    md_vi_path = OUTPUT_DIR / "agents_report_vi.md"
+    svg_vi_path = OUTPUT_DIR / "agents_capacity_chart_vi.svg"
+    json_vi_path.write_text(
+        json.dumps(localize_json_vi(results), indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    generate_vietnamese_report(p1, p2, p3, p4, md_vi_path)
+    svg_vi_path.write_text(localize_svg_vi(svg_path.read_text(encoding="utf-8")), encoding="utf-8")
+
     tots = p3["totals"]
     des_b = p4["baseline_tandem_des"]
     des_o = p4["optimal_pooled_tandem_des"]
@@ -1226,6 +1321,7 @@ def main() -> None:
         f"Projected Satisfaction   : {des_b['projected_patient_satisfied_rate']:.1%} -> {des_o['projected_patient_satisfied_rate']:.1%}"
     )
     print(f"Artifacts saved to       : {md_path}, {json_path}, {svg_path}")
+    print(f"Vietnamese artifacts     : {md_vi_path}, {json_vi_path}, {svg_vi_path}")
 
 
 if __name__ == "__main__":

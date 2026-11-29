@@ -39,6 +39,7 @@ Outputs:
   - outputs/dtmc_results.json
   - outputs/dtmc_report.md
   - outputs/dtmc_transient_and_distribution.svg
+  - Vietnamese companions using the same filenames with a `_vi` suffix
 """
 
 from __future__ import annotations
@@ -52,6 +53,12 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Tuple
+
+from output_localization_vi import (
+    department_name_vi,
+    localize_json_vi,
+    localize_svg_vi,
+)
 
 
 DATA_PATH = Path(__file__).resolve().parent / "data.csv"
@@ -1024,6 +1031,73 @@ def write_dtmc_markdown_report(
     out_path.write_text("\n".join(md) + "\n", encoding="utf-8")
 
 
+def write_dtmc_vietnamese_report(
+    clinic_meta: Dict,
+    dept_specs: List[DeptClinicSpec],
+    opt_results: Dict,
+    out_path: Path,
+) -> None:
+    stage1 = opt_results["stage1_pooled"]
+    totals = opt_results["clinic_totals"]
+    transient = opt_results["transient_and_simulation_general_medicine"]
+    baseline_transient = transient["analytical_transient_baseline"]
+    optimal_transient = transient["analytical_transient_optimal"]
+
+    lines = [
+        "# Báo cáo tối ưu công suất bằng chuỗi Markov thời gian rời rạc (DTMC)",
+        "",
+        "Mô hình DTMC hữu hạn mô phỏng riêng hàng đợi quầy đăng ký và hàng đợi bác sĩ theo từng chuyên khoa. Kết quả dưới đây dùng các tham số đã hiệu chỉnh từ dữ liệu lịch sử và xét riêng tình huống quá tải, sức chứa phòng chờ hữu hạn.",
+        "",
+        "## 1. Dữ liệu và cấu hình mô hình",
+        f"- **Số lượt khám trong dữ liệu:** {clinic_meta['total_visits']:,} lượt tại {len(dept_specs)} chuyên khoa, qua {clinic_meta['operating_days']} ngày hoạt động.",
+        f"- **Lưu lượng đến giờ cao điểm toàn phòng khám:** {clinic_meta['total_clinic_peak_lambda_per_hr']:.2f} bệnh nhân/giờ.",
+        f"- **Sức chứa khu vực đăng ký:** {clinic_meta['stage1_lobby_capacity_n']} bệnh nhân.",
+        "- **Bước thời gian:** 3 giây cho quầy đăng ký; 5 giây cho hàng đợi bác sĩ.",
+        "- DTMC có sức chứa hữu hạn, nhờ đó ước lượng được xác suất đầy phòng chờ và bệnh nhân bị từ chối ngay cả khi nhu cầu vượt công suất phục vụ.",
+        "",
+        "## 2. Giai đoạn 1 — Quầy đăng ký",
+        "| Phương án | Số quầy | Mức sử dụng mỗi quầy | Xác suất hàng đợi trên 5 người | Số người chờ TB | Thời gian chờ TB (phút) | Tổng thời gian tại quầy (phút) |",
+        "| :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        f"| Cơ sở dùng chung | {stage1['c_baseline']} | {stage1['baseline_kpis']['per_server_utilization']:.1%} | {stage1['baseline_kpis']['prob_queue_gt_5']:.1%} | {stage1['baseline_kpis']['expected_in_queue_Lq']:.2f} | {stage1['baseline_kpis']['wq_mins']:.2f} | {stage1['baseline_kpis']['total_stage_time_mins']:.2f} |",
+        f"| Tối ưu tĩnh dùng chung | **{stage1['c_dtmc_optimal']}** | **{stage1['optimal_kpis']['per_server_utilization']:.1%}** | **{stage1['optimal_kpis']['prob_queue_gt_5']:.1%}** | **{stage1['optimal_kpis']['expected_in_queue_Lq']:.2f}** | **{stage1['optimal_kpis']['wq_mins']:.2f}** | **{stage1['optimal_kpis']['total_stage_time_mins']:.2f}** |",
+        f"| Bố trí dự phòng linh hoạt | trung bình {stage1['dynamic_backup_policy']['effective_avg_servers']:.2f} | {stage1['dynamic_backup_policy']['per_server_utilization']:.1%} | {stage1['dynamic_backup_policy']['prob_queue_gt_5']:.1%} | {stage1['dynamic_backup_policy']['expected_in_queue_Lq']:.2f} | {stage1['dynamic_backup_policy']['wq_mins']:.2f} | {stage1['dynamic_backup_policy']['total_stage_time_mins']:.2f} |",
+        "",
+        "## 3. Giai đoạn 2 — Định biên bác sĩ theo chuyên khoa",
+        "| Chuyên khoa | Sức chứa phòng chờ | Bác sĩ cơ sở | Bác sĩ tối ưu | Xác suất hàng đợi trên 5 người (cơ sở → tối ưu) | Thời gian chờ bác sĩ (cơ sở → tối ưu, phút) | Tổng chờ nối tiếp tối ưu (phút) |",
+        "| :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for dept in opt_results["stage2_departments"]:
+        base = dept["baseline_kpis"]
+        optimal = dept["optimal_kpis"]
+        lines.append(
+            f"| {department_name_vi(dept['department'])} | {dept['waiting_room_capacity_n']} | "
+            f"{dept['c_baseline']} | **{dept['c_dtmc_optimal']}** | "
+            f"{base['prob_queue_gt_5']:.1%} → **{optimal['prob_queue_gt_5']:.1%}** | "
+            f"{base['wq_mins']:.2f} → **{optimal['wq_mins']:.2f}** | "
+            f"**{optimal['tandem_total_wait_mins']:.2f}** |"
+        )
+
+    general_medicine = next(
+        dept for dept in opt_results["stage2_departments"]
+        if dept["department"] == "General Medicine"
+    )
+    stress = general_medicine["surge_125pct_stress_test"]
+    lines.extend(
+        [
+            "",
+            f"- **Tổng số bác sĩ giờ cao điểm:** tăng từ {totals['baseline_doctors_total']} lên {totals['optimal_peak_doctors_total']} (bổ sung {totals['additional_peak_doctors_total']}).",
+            "",
+            "## 4. Độ trễ sau cao điểm và kiểm thử quá tải",
+            f"- Nội tổng quát với cấu hình cơ sở còn {baseline_transient['end_of_peak_lq_at_180m']:.2f} bệnh nhân trong hàng đợi khi kết thúc cao điểm; sau 30 phút thấp điểm còn {baseline_transient['postpeak_30m_lag_lq_at_210m']:.2f}.",
+            f"- Với định biên tối ưu, hàng đợi cuối giờ cao điểm là {optimal_transient['end_of_peak_lq_at_180m']:.2f}; sau 30 phút còn {optimal_transient['postpeak_30m_lag_lq_at_210m']:.2f}.",
+            f"- **Kiểm thử nhu cầu tăng 125%:** tại Nội tổng quát, xác suất đầy phòng chờ ở cấu hình cơ sở là {stress['baseline_finite_dtmc']['pi_n_overload_balk_prob']:.2%}; khi tăng lên {stress['upgraded_finite_dtmc']['c_base']} bác sĩ, chỉ số này giảm còn {stress['upgraded_finite_dtmc']['pi_n_overload_balk_prob']:.4%}.",
+            "",
+            "Kết quả là ước tính theo giả định DTMC, dung lượng phòng chờ và tham số hiệu chỉnh; cần đối chiếu với kế hoạch vận hành thực tế trước khi áp dụng.",
+        ]
+    )
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     clinic_meta, dept_specs = load_and_calibrate_clinic_data(DATA_PATH)
@@ -1043,6 +1117,19 @@ def main() -> None:
     json_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     write_dtmc_markdown_report(clinic_meta, dept_specs, opt_results, md_path)
     generate_dtmc_svg(opt_results, svg_path)
+
+    json_vi_path = OUTPUT_DIR / "dtmc_results_vi.json"
+    md_vi_path = OUTPUT_DIR / "dtmc_report_vi.md"
+    svg_vi_path = OUTPUT_DIR / "dtmc_transient_and_distribution_vi.svg"
+    json_vi_path.write_text(
+        json.dumps(localize_json_vi(payload), indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    write_dtmc_vietnamese_report(clinic_meta, dept_specs, opt_results, md_vi_path)
+    svg_vi_path.write_text(
+        localize_svg_vi(svg_path.read_text(encoding="utf-8")),
+        encoding="utf-8",
+    )
 
     s1 = opt_results["stage1_pooled"]
     tot = opt_results["clinic_totals"]
@@ -1080,6 +1167,10 @@ def main() -> None:
         f"{statistics.mean(tr['monte_carlo_optimal']['mc_mean_lq_curve'][12:37]):.3f}"
     )
     print(f"Saved: {json_path.name}, {md_path.name}, {svg_path.name} in {OUTPUT_DIR}")
+    print(
+        f"Vietnamese artifacts: {json_vi_path.name}, {md_vi_path.name}, "
+        f"{svg_vi_path.name} in {OUTPUT_DIR}"
+    )
 
 
 if __name__ == "__main__":
